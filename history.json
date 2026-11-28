@@ -6,6 +6,7 @@
   ],
   "top_performing_topics": [
     "Tired of AI hallucinating details when summarizing client notes or lecture transcripts? Use strict prompt cons",
+    "Manual file cleanup drains valuable study and client work time. A short Python script using standard built-in ",
     "Stop Staging Messy Debug Code in Git",
     "Untitled Post",
     "Untitled Post"
@@ -61,6 +62,17 @@
       "score": 4
     },
     {
+      "post_id": "699710063235951_122153834721000735",
+      "headline": "Manual file cleanup drains valuable study and client work time. A short Python script using standard built-in ",
+      "created_time": "2026-11-28T08:00:02+0000",
+      "reach": null,
+      "reach_metric": "post_total_media_view_unique",
+      "shares": 0,
+      "comments": 1,
+      "reactions": 0,
+      "score": 2
+    },
+    {
       "post_id": "699710063235951_122153748057000735",
       "headline": "Stop Staging Messy Debug Code in Git",
       "created_time": "2026-11-27T13:12:37+0000",
@@ -94,5 +106,5 @@
       "score": 1
     }
   ],
-  "last_analytics_sync": "2026-11-27T21:45:41.394640+00:00"
+  "last_analytics_sync": "2026-11-28T15:02:37.129001+00:00"
 }
