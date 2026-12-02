@@ -3,14 +3,15 @@
     "Stop AI from Inventing Facts in Your Project Notes",
     "Stop Staging Messy Debug Code in Git",
     "Auto-Sort Your Downloads Folder with Python",
-    "Turn Online Time Into Remote Work Experience"
+    "Turn Online Time Into Remote Work Experience",
+    "Turn Messy Client Notes Into Structured Work Tickets"
   ],
   "top_performing_topics": [
     "Manual file cleanup drains valuable study and client work time. A short Python script using standard built-in ",
     "Tired of AI hallucinating details when summarizing client notes or lecture transcripts? Use strict prompt cons",
     "Stop Staging Messy Debug Code in Git",
-    "These are the simplest must know.",
-    "Untitled Post"
+    "If you are online every day but not earning or building tech experience, try shifting your focus to structured",
+    "These are the simplest must know."
   ],
   "published_posts": [
     {
@@ -60,6 +61,17 @@
       "scheduled_unix": 1796140800,
       "scheduled_for": "2026-12-01 19:00 EAT",
       "comment_posted_at": "2026-12-02T03:13:57.166837+00:00"
+    },
+    {
+      "day": "Wednesday",
+      "format": "carousel",
+      "title": "Turn Messy Client Notes Into Structured Work Tickets",
+      "post_id": "699710063235951_122154179079000735",
+      "first_comment": "Searchable tools to try with this workflow: ChatGPT Free, Claude, HuggingChat, Notion AI, Trello, GitHub Issues. Always double-check AI outputs against raw notes to verify task accuracy.",
+      "comment_status": "pending",
+      "schedule_key": "2026-12-02:carousel",
+      "scheduled_unix": 1796223600,
+      "scheduled_for": "2026-12-02 18:00 EAT"
     }
   ],
   "analytics_by_post": [
@@ -97,6 +109,17 @@
       "score": 3
     },
     {
+      "post_id": "699710063235951_122154084531000735",
+      "headline": "If you are online every day but not earning or building tech experience, try shifting your focus to structured",
+      "created_time": "2026-12-01T16:00:07+0000",
+      "reach": null,
+      "reach_metric": "post_total_media_view_unique",
+      "shares": 0,
+      "comments": 1,
+      "reactions": 0,
+      "score": 2
+    },
+    {
       "post_id": "699710063235951_122153967717000735",
       "headline": "These are the simplest must know.",
       "created_time": "2026-11-29T14:34:33+0000",
@@ -130,5 +153,5 @@
       "score": 1
     }
   ],
-  "last_analytics_sync": "2026-12-01T03:24:33.131788+00:00"
+  "last_analytics_sync": "2026-12-02T11:30:28.766997+00:00"
 }
