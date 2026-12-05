@@ -94,10 +94,11 @@
       "title": "Stop Copy-Pasting Web Tables Manually",
       "video_id": "2109402743030539",
       "first_comment": "Tools mentioned: Python 3, pandas, lxml (dependency for parsing). Run 'pip install pandas lxml' in your terminal. Best suited for static HTML tables on public portals, financial summaries, or academic sites.",
-      "comment_status": "pending",
+      "comment_status": "posted",
       "schedule_key": "2026-12-05:reel",
       "scheduled_unix": 1796457600,
-      "scheduled_for": "2026-12-05 11:00 EAT"
+      "scheduled_for": "2026-12-05 11:00 EAT",
+      "comment_posted_at": "2026-12-05T11:49:27.822895+00:00"
     }
   ],
   "analytics_by_post": [
