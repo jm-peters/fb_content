@@ -107,10 +107,11 @@
       "title": "Turn Idle Browsing into Freelance QA Audits",
       "video_id": "1623738569526745",
       "first_comment": "Search terms to explore this workflow: Google Lighthouse documentation, Web Content Accessibility Guidelines (WCAG) basics, and entry-level website QA auditing. Always get permission before performing in-depth testing on third-party sites.",
-      "comment_status": "pending",
+      "comment_status": "posted",
       "schedule_key": "2026-12-08:reel",
       "scheduled_unix": 1796745600,
-      "scheduled_for": "2026-12-08 19:00 EAT"
+      "scheduled_for": "2026-12-08 19:00 EAT",
+      "comment_posted_at": "2026-12-08T16:58:06.861761+00:00"
     }
   ],
   "analytics_by_post": [
