@@ -120,10 +120,11 @@
       "title": "Stop Missing Edge Cases in Your Project Code",
       "post_id": "699710063235951_122154718371000735",
       "first_comment": "Searchable free tools to run this workflow: ChatGPT Free tier (OpenAI), Claude Free tier (Anthropic), or HuggingChat (using open-source models like Llama 3 or Mistral). You can paste the resulting table directly into your GitHub pull request templates or Jira/Trello cards as acceptance criteria.",
-      "comment_status": "pending",
+      "comment_status": "posted",
       "schedule_key": "2026-12-09:carousel",
       "scheduled_unix": 1796828400,
-      "scheduled_for": "2026-12-09 18:00 EAT"
+      "scheduled_for": "2026-12-09 18:00 EAT",
+      "comment_posted_at": "2026-12-09T15:10:30.151690+00:00"
     }
   ],
   "analytics_by_post": [
