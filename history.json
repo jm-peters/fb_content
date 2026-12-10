@@ -133,10 +133,11 @@
       "title": "Stop Broken AI JSON Outputs",
       "video_id": "1166904446254686",
       "first_comment": "Tools and techniques mentioned: OpenAI response_format json_object, Pydantic Structured Outputs, Python re.search JSON extraction pattern. What LLM integration error do you run into most?",
-      "comment_status": "pending",
+      "comment_status": "posted",
       "schedule_key": "2026-12-10:reel",
       "scheduled_unix": 1796918400,
-      "scheduled_for": "2026-12-10 19:00 EAT"
+      "scheduled_for": "2026-12-10 19:00 EAT",
+      "comment_posted_at": "2026-12-10T21:21:35.012882+00:00"
     }
   ],
   "analytics_by_post": [
