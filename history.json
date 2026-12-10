@@ -8,14 +8,15 @@
     "Fix Broken API Imports Fast",
     "Stop Copy-Pasting Web Tables Manually",
     "Turn Idle Browsing into Freelance QA Audits",
-    "Stop Missing Edge Cases in Your Project Code"
+    "Stop Missing Edge Cases in Your Project Code",
+    "Stop Broken AI JSON Outputs"
   ],
   "top_performing_topics": [
     "Manual file cleanup drains valuable study and client work time. A short Python script using standard built-in ",
     "Tired of AI hallucinating details when summarizing client notes or lecture transcripts? Use strict prompt cons",
     "Copying tables from websites into Excel usually destroys column alignment and wastes hours. If you handle data",
     "Stop Staging Messy Debug Code in Git",
-    "Spending hours online without building work samples keeps you stuck. A practical starting point is running sim"
+    "Stop Missing Edge Cases in Your Project Code"
   ],
   "published_posts": [
     {
@@ -125,6 +126,17 @@
       "scheduled_unix": 1796828400,
       "scheduled_for": "2026-12-09 18:00 EAT",
       "comment_posted_at": "2026-12-09T15:10:30.151690+00:00"
+    },
+    {
+      "day": "Thursday",
+      "format": "reel",
+      "title": "Stop Broken AI JSON Outputs",
+      "video_id": "1166904446254686",
+      "first_comment": "Tools and techniques mentioned: OpenAI response_format json_object, Pydantic Structured Outputs, Python re.search JSON extraction pattern. What LLM integration error do you run into most?",
+      "comment_status": "pending",
+      "schedule_key": "2026-12-10:reel",
+      "scheduled_unix": 1796918400,
+      "scheduled_for": "2026-12-10 19:00 EAT"
     }
   ],
   "analytics_by_post": [
@@ -171,6 +183,17 @@
       "comments": 1,
       "reactions": 1,
       "score": 3
+    },
+    {
+      "post_id": "699710063235951_122154718371000735",
+      "headline": "Stop Missing Edge Cases in Your Project Code",
+      "created_time": "2026-12-09T15:00:03+0000",
+      "reach": null,
+      "reach_metric": "post_total_media_view_unique",
+      "shares": 0,
+      "comments": 1,
+      "reactions": 0,
+      "score": 2
     },
     {
       "post_id": "699710063235951_122154659001000735",
@@ -250,5 +273,5 @@
       "score": 1
     }
   ],
-  "last_analytics_sync": "2026-12-08T23:52:44.254775+00:00"
+  "last_analytics_sync": "2026-12-10T03:51:41.829755+00:00"
 }
