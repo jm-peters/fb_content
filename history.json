@@ -146,10 +146,11 @@
       "title": "Safely Undo a Git Commit Without Losing Code",
       "post_id": "699710063235951_122154885717000735",
       "first_comment": "Searchable reference: Git CLI, git reset soft vs hard, git commit amend. Note: never rewrite or force-push commits on shared team branches without coordinating with your team first.",
-      "comment_status": "pending",
+      "comment_status": "posted",
       "schedule_key": "2026-12-11:carousel",
       "scheduled_unix": 1797001200,
-      "scheduled_for": "2026-12-11 18:00 EAT"
+      "scheduled_for": "2026-12-11 18:00 EAT",
+      "comment_posted_at": "2026-12-12T03:57:44.350611+00:00"
     }
   ],
   "analytics_by_post": [
