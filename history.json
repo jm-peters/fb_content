@@ -159,10 +159,11 @@
       "title": "Merge Multiple CSVs in Seconds with Python",
       "video_id": "1953932928941039",
       "first_comment": "Setup: Run 'pip install pandas' in your terminal. Code snippet: import glob, pandas as pd; files = glob.glob('*.csv'); pd.concat([pd.read_csv(f) for f in files]).to_csv('merged_output.csv', index=False). Note: Confirm that all source files share identical header names so the columns align correctly.",
-      "comment_status": "pending",
+      "comment_status": "posted",
       "schedule_key": "2026-12-12:reel",
       "scheduled_unix": 1797062400,
-      "scheduled_for": "2026-12-12 11:00 EAT"
+      "scheduled_for": "2026-12-12 11:00 EAT",
+      "comment_posted_at": "2026-12-12T19:14:43.007269+00:00"
     }
   ],
   "analytics_by_post": [
