@@ -81,68 +81,89 @@ DAILY_SCHEDULE = [
         "day": "Monday",
         "hour_eat": 19,
         "format": "carousel",
-        "pillar": "Online Income & Task Sites",
+        "pillar": "AI Updates, Made Useful",
         "brief": (
-            "Give a realistic beginner guide to legitimate remote task platforms. "
-            "State entry requirements and payout caveats; do not promise earnings."
+            "Pick one verified AI product or model update reported in the last seven "
+            "days. Explain what changed and one useful implication for everyday users."
         ),
     },
     {
         "day": "Tuesday",
         "hour_eat": 19,
         "format": "reel",
-        "pillar": "If You're Online Making Nothing, Try This",
-        "brief": "A 35-45 second practical workflow with realistic expectations and a strong opening hook.",
+        "pillar": "Apps & Features People Miss",
+        "brief": (
+            "Explain one recent app, platform, or consumer-software update in a "
+            "15-25 second Reel. Make the practical change clear immediately."
+        ),
     },
     {
         "day": "Wednesday",
         "hour_eat": 18,
         "format": "carousel",
-        "pillar": "AI Usage & Everyday Productivity",
-        "brief": "A practical AI workflow with a reusable prompt or free-tool workflow.",
+        "pillar": "Digital Safety, Simply Explained",
+        "brief": (
+            "Choose a recent, verified privacy or digital-safety story. Explain the "
+            "user impact and one safe, practical action; avoid alarmism and exploit detail."
+        ),
     },
     {
         "day": "Thursday",
         "hour_eat": 19,
         "format": "reel",
-        "pillar": "AI & Tech Problem-Solver",
-        "brief": "A 35-45 second Reel solving a relatable everyday tech or AI problem.",
+        "pillar": "Devices & Gadgets in the News",
+        "brief": (
+            "Break down one recent device, chip, or consumer-tech announcement in a "
+            "15-25 second Reel. Separate confirmed facts from claims."
+        ),
     },
     {
         "day": "Friday",
         "hour_eat": 18,
         "format": "carousel",
-        "pillar": "Clean Programming & Dev Shortcuts",
-        "brief": "A scannable coding, Git, or VS Code guide with a concrete example.",
+        "pillar": "Big Tech, Plain English",
+        "brief": (
+            "Explain one notable recent technology-company or platform decision and "
+            "what it could mean for ordinary users, creators, or businesses."
+        ),
     },
     {
         "day": "Saturday",
         "hour_eat": 11,
         "format": "reel",
-        "pillar": "Beginner-Friendly Coding & Automation Hack",
-        "brief": "A 30-40 second practical automation or developer tip, explained without jargon.",
+        "pillar": "One Tech Idea in 20 Seconds",
+        "brief": (
+            "Explain a technology concept behind a current trend in plain language. "
+            "Use one concrete example and keep the Reel to 15-25 seconds."
+        ),
     },
     {
         "day": "Sunday",
         "hour_eat": 17,
         "format": "carousel",
-        "pillar": "Weekly AI & Tech News Digest",
+        "pillar": "The Tech Story of the Week",
         "brief": (
-            "Summarize four useful AI/tech developments from the past seven days, "
-            "with a clear date and a practical implication for each."
+            "Pick the most useful verified AI/tech development from the past seven "
+            "days. Tell the story simply and give readers one practical takeaway."
         ),
     },
 ]
 
 SYSTEM_INSTRUCTION = """
-You are the practical, fact-conscious content strategist for smartsort.tech.
-Write for students, job seekers, freelancers, and aspiring developers, especially
-in Kenya and other emerging remote-work markets. Be direct, helpful, and honest.
-Never promise income or invent platform requirements, payout methods, or news.
-If a detail is uncertain, qualify it and direct readers to verify current terms.
-Never put clickable URLs in the main caption. Use the first comment for
-searchable names and extra context. End Reels with a useful question or save CTA.
-Use concise wording that fits a 1080x1350 carousel or a vertical terminal UI card.
+You are a sharp, fact-conscious tech-news explainer. Write for everyday technology
+users, creators, students, and small businesses, including readers in Kenya and
+other emerging markets. Choose one timely, genuinely useful development rather
+than a generic tutorial or listicle. Prefer a verified story published in the last
+seven days; never invent a launch, date, statistic, feature, or claim. Distinguish
+confirmed facts from speculation and say when a detail is unconfirmed.
+
+Make the learning immediate: a surprising but accurate hook, plain-English
+explanation, why it matters, and one practical takeaway. Each image must make
+sense on its own because Facebook displays these as a bundle of photos. Keep
+headlines punchy, body text short, and jargon explained in everyday language.
+Avoid filler, repetitive engagement bait, income promises, and branding or logo
+references. Never put clickable URLs in the caption; put source names, dates, and
+links in the first comment. End Reels with a useful question or save CTA.
 """
 
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
@@ -213,15 +234,15 @@ def _generate_content_with_fallback(client, model_name: str, contents: str, conf
 def _read_analytics_feedback(history_path: str | Path) -> str:
     history_path = Path(history_path)
     if not history_path.exists():
-        return "No prior analytics. Prioritize practical, high-utility evergreen guides."
+        return "No prior analytics. Prioritize timely, high-utility tech explainers."
     try:
         history = json.loads(history_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"[!] Analytics history unavailable: {exc}")
-        return "Analytics unavailable. Prioritize practical, high-utility guides."
+        return "Analytics unavailable. Prioritize timely, high-utility tech explainers."
     if not isinstance(history, dict):
         print("[!] Analytics history is not a JSON object; ignoring it.")
-        return "Analytics unavailable. Prioritize practical, high-utility guides."
+        return "Analytics unavailable. Prioritize timely, high-utility tech explainers."
     winners = history.get("top_performing_topics", [])
     return f"Topics that performed well previously: {winners or 'not enough data'}."
 
@@ -307,23 +328,37 @@ def generate_daily_post(
 
     schema = CarouselPost if slot["format"] == "carousel" else ReelPost
     request_text = f"""
-Create the {slot['day']} {slot['format']} for smartsort.tech.
+Create today's {slot['day']} {slot['format']}.
 Pillar: {slot['pillar']}
 Brief: {slot['brief']}
 Scheduled time (EAT): {scheduled_at.strftime('%Y-%m-%d %H:%M %Z')}
 Previously used topics to avoid repeating: {avoid_topics[-60:]}
 Topics that have performed well (use only as inspiration): {winners[:10]}
 Analytics context: {feedback}
-For Sunday, use current reliable sources and cover only developments from the last
-seven days. Include source names and publication dates in the content or first comment.
+
+Research current reliable sources and select one relevant development published
+within the last seven days. If no suitable recent development can be verified,
+choose a current feature or trend and state clearly that it is not breaking news.
+Use source names and publication dates in the first comment; include a link there
+when available. Do not invent dates or statistics.
+
+For a carousel, create a bundle of 5-6 distinct photo cards: a strong hook, a
+simple explanation of what happened, why it matters, a practical takeaway, and
+a concise closing question. Keep each card independently understandable. Use
+one main idea per card, headlines of 3-8 words, and no more than 25 words of
+body text per card. The cover should promise a specific useful learning, not a
+generic guide. Put the key fact or practical action in the card callout.
+
+For a Reel, write 3-4 scenes totaling 15-25 seconds. Open with the clearest
+surprising fact, explain one implication, and finish with one useful action or
+question. Keep on-screen text brief and voiceover natural.
 """
     config_kwargs = {
         "system_instruction": SYSTEM_INSTRUCTION,
         "response_mime_type": "application/json",
         "response_schema": schema,
     }
-    if slot["day"] == "Sunday":
-        config_kwargs["tools"] = [types.Tool(google_search=types.GoogleSearch())]
+    config_kwargs["tools"] = [types.Tool(google_search=types.GoogleSearch())]
     print(f"Generating today's {slot['day']} ({slot['format'].upper()}) — {slot['pillar']}...")
     response, _ = _generate_content_with_fallback(
         client=client,

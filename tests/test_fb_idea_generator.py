@@ -181,6 +181,24 @@ class DailyPostGenerationTests(unittest.TestCase):
         self.assertTrue(config.tools)
         self.assertIsNotNone(config.tools[0].google_search)
 
+    def test_grounds_daily_tech_story_and_requests_source_context(self):
+        monday = datetime(2026, 11, 30, 16, tzinfo=EAT_TZ)
+        client = Mock()
+        client.models.generate_content.return_value = Mock(parsed=self._carousel())
+
+        with (
+            patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}),
+            patch("fb_idea_generator._read_analytics_feedback", return_value=""),
+            patch("fb_idea_generator.genai.Client", return_value=client),
+        ):
+            generate_daily_post(now=monday)
+
+        request = client.models.generate_content.call_args.kwargs
+        self.assertIsNotNone(request["config"].tools[0].google_search)
+        self.assertIn("published", request["contents"])
+        self.assertIn("first comment", request["contents"])
+        self.assertIn("independently understandable", request["contents"])
+
 
 if __name__ == "__main__":
     unittest.main()

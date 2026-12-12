@@ -1,18 +1,19 @@
-import textwrap
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
-# Brand Palette: SmartSort terminal slate + electric cyan and verified green
-BG_COLOR = (13, 17, 23)          # #0D1117
-CARD_BG = (22, 30, 42)
-ACCENT_CYAN = (56, 189, 248)     # #38BDF8
-ACCENT_AMBER = (16, 185, 129)   # #10B981
-TEXT_WHITE = (248, 250, 252)     # #F8FAFC
-TEXT_MUTED = (148, 163, 184)     # #94A3B8
+WIDTH = 1080
+HEIGHT = 1350
+BG_COLOR = (250, 248, 242)
+INK = (24, 31, 43)
+PANEL = (238, 234, 224)
+ACCENT = (255, 91, 67)
+BLUE = (54, 105, 235)
+MUTED = (91, 99, 112)
+WHITE = (255, 255, 255)
 
 
 def load_font(size: int, bold: bool = False, mono: bool = False) -> ImageFont.FreeTypeFont:
-    # Works seamlessly on both Ubuntu (GitHub Actions) and Windows/Mac
     if mono:
         candidates = (
             ["DejaVuSansMono-Bold.ttf", "consolab.ttf"]
@@ -39,162 +40,228 @@ def load_font(size: int, bold: bool = False, mono: bool = False) -> ImageFont.Fr
     return ImageFont.load_default()
 
 
-def draw_header_and_footer(draw: ImageDraw.ImageDraw, slide_num: int, total_slides: int, tag: str):
-    f_brand = load_font(27, bold=True, mono=True)
-    f_tag = load_font(23, bold=True, mono=True)
-    f_footer = load_font(24, bold=False, mono=True)
+def _text_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont) -> int:
+    bounds = draw.textbbox((0, 0), text, font=font)
+    return bounds[2] - bounds[0]
 
-    # Top-left brand pill
-    draw.text((70, 65), "SMARTSORT // TERMINAL", fill=ACCENT_CYAN, font=f_brand)
 
-    # Top-right category pill
-    bbox = draw.textbbox((0, 0), tag.upper(), font=f_tag)
-    tag_w = bbox[2] - bbox[0]
-    draw.rounded_rectangle(
-        [1010 - tag_w - 36, 56, 1010, 108], radius=14, fill=CARD_BG, outline=ACCENT_CYAN, width=2
+def _wrap_pixels(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.ImageFont,
+    max_width: int,
+) -> list[str]:
+    lines = []
+    current = ""
+    for word in text.split():
+        candidate = f"{current} {word}".strip()
+        if current and _text_width(draw, candidate, font) > max_width:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return lines
+
+
+def _draw_wrapped(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    xy: tuple[int, int],
+    font: ImageFont.ImageFont,
+    fill: tuple[int, int, int],
+    max_width: int,
+    line_height: int,
+    max_lines: int,
+) -> int:
+    lines = _wrap_pixels(draw, text, font, max_width)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] = lines[-1].rstrip(" .") + "..."
+    x, y = xy
+    for line in lines:
+        draw.text((x, y), line, fill=fill, font=font)
+        y += line_height
+    return y
+
+
+def _draw_page_frame(
+    draw: ImageDraw.ImageDraw,
+    slide_num: int,
+    total_slides: int,
+    tag: str,
+) -> None:
+    label_font = load_font(22, bold=True, mono=True)
+    counter_font = load_font(22, bold=True, mono=True)
+    footer_font = load_font(20, bold=True, mono=True)
+    label = " ".join(tag.upper().split())[:27] or "TECH BRIEF"
+    draw.rounded_rectangle([64, 62, 64 + _text_width(draw, label, label_font) + 32, 112], radius=18, fill=INK)
+    draw.text((80, 74), label, fill=WHITE, font=label_font)
+
+    counter = f"{slide_num:02d} / {total_slides:02d}"
+    draw.text((WIDTH - 64 - _text_width(draw, counter, counter_font), 76), counter, fill=INK, font=counter_font)
+
+    draw.line([(64, 1240), (WIDTH - 64, 1240)], fill=PANEL, width=5)
+    progress_width = int((WIDTH - 128) * slide_num / total_slides)
+    draw.line([(64, 1240), (64 + progress_width, 1240)], fill=ACCENT, width=7)
+    footer = "MORE IN THIS POST" if slide_num < total_slides else "SAVE THE TAKEAWAY"
+    draw.text((64, 1264), footer, fill=MUTED, font=footer_font)
+    draw.text(
+        (WIDTH - 64 - _text_width(draw, "5-SECOND TECH", footer_font), 1264),
+        "5-SECOND TECH",
+        fill=BLUE,
+        font=footer_font,
     )
-    draw.text((1010 - tag_w - 18, 67), tag.upper(), fill=TEXT_WHITE, font=f_tag)
-
-    # Bottom progress bar + swipe prompt
-    draw.line([(70, 1235), (1010, 1235)], fill=CARD_BG, width=4)
-    progress_w = int(940 * (slide_num / total_slides))
-    draw.line([(70, 1235), (70 + progress_w, 1235)], fill=ACCENT_CYAN, width=6)
-
-    draw.text((70, 1258), f"[{slide_num:02d} / {total_slides:02d}]", fill=TEXT_MUTED, font=f_footer)
-    swipe_text = "SWIPE FOR NEXT ->" if slide_num < total_slides else "SAVE & SHARE THIS GUIDE"
-    draw.text((740 if slide_num < total_slides else 670, 1258), swipe_text, fill=ACCENT_AMBER, font=f_footer)
 
 
-def render_carousel(post_id: str, pillar_tag: str, carousel_data: dict, out_root: Path = Path("output_fb")) -> list[Path]:
+def _draw_cover(
+    draw: ImageDraw.ImageDraw,
+    carousel_data: dict,
+    total_slides: int,
+    tag: str,
+) -> None:
+    _draw_page_frame(draw, 1, total_slides, tag)
+    draw.ellipse([820, 185, 1040, 405], fill=ACCENT)
+    draw.rounded_rectangle([64, 205, 292, 256], radius=14, fill=BLUE)
+    draw.text((82, 217), "THE QUICK READ", fill=WHITE, font=load_font(21, True, True))
+
+    title = carousel_data["cover_title"].strip()
+    font_size = 92
+    while font_size > 58:
+        font = load_font(font_size, bold=True)
+        if len(_wrap_pixels(draw, title, font, 850)) <= 4:
+            break
+        font_size -= 4
+    y = _draw_wrapped(
+        draw, title, (64, 330), font, INK, 850, int(font_size * 1.12), 4
+    )
+
+    subtitle = carousel_data["cover_subtitle"].strip()
+    panel_top = max(790, min(y + 62, 905))
+    draw.rounded_rectangle([64, panel_top, WIDTH - 64, panel_top + 228], radius=30, fill=INK)
+    draw.text((98, panel_top + 30), "WHY IT MATTERS", fill=(255, 159, 136), font=load_font(22, True, True))
+    _draw_wrapped(
+        draw,
+        subtitle,
+        (98, panel_top + 78),
+        load_font(36, bold=True),
+        WHITE,
+        812,
+        48,
+        3,
+    )
+
+
+def _draw_content(
+    draw: ImageDraw.ImageDraw,
+    slide: dict,
+    slide_num: int,
+    total_slides: int,
+    tag: str,
+) -> None:
+    _draw_page_frame(draw, slide_num, total_slides, tag)
+    draw.ellipse([810, 160, 1070, 420], fill=(255, 235, 224))
+    number = f"{slide_num:02d}"
+    draw.text((64, 160), number, fill=ACCENT, font=load_font(108, bold=True, mono=True))
+
+    heading_y = 340
+    heading = slide["heading"].strip()
+    heading_font = load_font(58, bold=True)
+    heading_bottom = _draw_wrapped(
+        draw, heading, (64, heading_y), heading_font, INK, 910, 68, 3
+    )
+
+    body = slide["body"].strip()
+    body_top = max(heading_bottom + 36, 555)
+    body_bottom = _draw_wrapped(
+        draw, body, (64, body_top), load_font(37), MUTED, 900, 52, 6
+    )
+
+    callout = slide.get("callout", "").strip()
+    if callout:
+        box_top = min(max(body_bottom + 46, 890), 1000)
+        draw.rounded_rectangle([64, box_top, WIDTH - 64, box_top + 210], radius=28, fill=BLUE)
+        label = "TRY THIS" if slide.get("slide_type") == "code_tip" else "THE TAKEAWAY"
+        draw.text((96, box_top + 26), label, fill=(211, 224, 255), font=load_font(21, True, True))
+        _draw_wrapped(
+            draw,
+            callout,
+            (96, box_top + 68),
+            load_font(33, bold=True),
+            WHITE,
+            820,
+            43,
+            3,
+        )
+
+
+def _draw_summary(
+    draw: ImageDraw.ImageDraw,
+    carousel_data: dict,
+    total_slides: int,
+    tag: str,
+) -> None:
+    _draw_page_frame(draw, total_slides, total_slides, tag)
+    draw.rounded_rectangle([64, 190, 1016, 1095], radius=38, fill=INK)
+    draw.text((104, 238), "THE TAKEAWAY", fill=(255, 159, 136), font=load_font(23, True, True))
+    takeaway_bottom = _draw_wrapped(
+        draw,
+        carousel_data["closing_takeaway"].strip(),
+        (104, 305),
+        load_font(54, bold=True),
+        WHITE,
+        850,
+        65,
+        6,
+    )
+
+    draw.line([(104, max(takeaway_bottom + 35, 715)), (976, max(takeaway_bottom + 35, 715))], fill=(68, 78, 96), width=3)
+    question_top = max(takeaway_bottom + 75, 765)
+    draw.text((104, question_top), "YOUR TURN", fill=(140, 174, 255), font=load_font(22, True, True))
+    _draw_wrapped(
+        draw,
+        carousel_data["discussion_question"].strip(),
+        (104, question_top + 50),
+        load_font(35, bold=True),
+        WHITE,
+        850,
+        48,
+        4,
+    )
+
+
+def render_carousel(
+    post_id: str,
+    pillar_tag: str,
+    carousel_data: dict,
+    out_root: Path = Path("output_fb"),
+) -> list[Path]:
     post_dir = out_root / post_id
     post_dir.mkdir(parents=True, exist_ok=True)
 
     slides_content = carousel_data["slides"]
-    total_slides = len(slides_content) + 2  # Cover + Content Slides + Action Summary Slide
+    total_slides = len(slides_content) + 2
     generated_paths = []
 
-    f_hero = load_font(74, bold=True)
-    f_title = load_font(54, bold=True)
-    f_body = load_font(38, bold=False)
-    # --- SLIDE 1: HOOK COVER SLIDE ---
-    img = Image.new("RGB", (1080, 1350), BG_COLOR)
-    draw = ImageDraw.Draw(img)
-    draw_header_and_footer(draw, 1, total_slides, pillar_tag)
-
-    # Decorative accent bar
-    draw.rounded_rectangle([70, 250, 190, 266], radius=8, fill=ACCENT_AMBER)
-
-    wrapped_cover = textwrap.wrap(carousel_data["cover_title"], width=22)
-    y = 310
-    for line in wrapped_cover:
-        draw.text((70, y), line, fill=TEXT_WHITE, font=f_hero)
-        y += 92
-
-    # Subtitle card
-    y += 40
-    sub_lines = textwrap.wrap(carousel_data["cover_subtitle"], width=42)
-    card_h = len(sub_lines) * 52 + 60
-    draw.rounded_rectangle([70, y, 1010, y + card_h], radius=24, fill=CARD_BG)
-    sub_y = y + 30
-    for line in sub_lines:
-        draw.text((105, sub_y), line, fill=ACCENT_CYAN, font=f_body)
-        sub_y += 52
-
-    p1 = post_dir / "slide_01.png"
-    img.save(p1, "PNG")
-    generated_paths.append(p1)
-
-    # --- CONTENT SLIDES (2 .. N-1) ---
-    for idx, slide in enumerate(slides_content, start=2):
-        img = Image.new("RGB", (1080, 1350), BG_COLOR)
-        draw = ImageDraw.Draw(img)
-        draw_header_and_footer(draw, idx, total_slides, pillar_tag)
-
-        # Number badge
-        draw.rounded_rectangle([70, 185, 205, 242], radius=14, fill=ACCENT_CYAN)
-        draw.text((88, 199), f"STEP {idx - 1:02d}", fill=BG_COLOR, font=load_font(24, bold=True, mono=True))
-
-        # Slide Heading
-        heading_lines = textwrap.wrap(slide["heading"], width=28) or [""]
-        if len(heading_lines) > 3:
-            heading_lines = heading_lines[:3]
-            heading_lines[-1] = heading_lines[-1].rstrip(" .") + "..."
-        y = 300
-        for line in heading_lines:
-            draw.text((70, y), line, fill=TEXT_WHITE, font=f_title)
-            y += 68
-
-        # Main Plain-English Explanation
-        y += 28
-        body_lines = textwrap.wrap(slide["body"], width=50) or [""]
-        if len(body_lines) > 7:
-            body_lines = body_lines[:7]
-            body_lines[-1] = body_lines[-1].rstrip(" .") + "..."
-        for line in body_lines:
-            draw.text((70, y), line, fill=TEXT_MUTED, font=load_font(34))
-            y += 44
-
-        # Bottom Callout Box (Requirements / Action Step / Pro Tip)
-        if slide.get("callout"):
-            callout_lines = textwrap.wrap(slide["callout"], width=48)
-            if len(callout_lines) > 3:
-                callout_lines = callout_lines[:3]
-                callout_lines[-1] = callout_lines[-1].rstrip(" .") + "..."
-            box_h = len(callout_lines) * 42 + 92
-            box_top = min(max(y + 35, 875), 975)
-            draw.rounded_rectangle(
-                [70, box_top, 1010, box_top + box_h], radius=22, fill=CARD_BG, outline=ACCENT_AMBER, width=2
-            )
-            callout_label = "COPY / PASTE" if slide.get("slide_type") == "code_tip" else "SMARTSORT TIP"
-            draw.text(
-                (105, box_top + 18),
-                f"[ {callout_label} ]",
-                fill=ACCENT_CYAN,
-                font=load_font(22, bold=True, mono=True),
-            )
-            cy = box_top + 48
-            for cline in callout_lines:
-                draw.text((105, cy), cline, fill=ACCENT_AMBER, font=load_font(30, bold=True))
-                cy += 42
-
-        p_slide = post_dir / f"slide_{idx:02d}.png"
-        img.save(p_slide, "PNG")
-        generated_paths.append(p_slide)
-
-    # --- FINAL SLIDE: SUMMARY & CONVERSATION STARTER ---
-    img = Image.new("RGB", (1080, 1350), BG_COLOR)
-    draw = ImageDraw.Draw(img)
-    draw_header_and_footer(draw, total_slides, total_slides, pillar_tag)
-
-    draw.text((70, 260), "Quick Action Checklist", fill=ACCENT_AMBER, font=f_title)
-    summary_lines = textwrap.wrap(carousel_data["closing_takeaway"], width=40)
-    if len(summary_lines) > 5:
-        summary_lines = summary_lines[:5]
-        summary_lines[-1] = summary_lines[-1].rstrip(" .") + "..."
-    y = 370
-    for line in summary_lines:
-        draw.text((70, y), line, fill=TEXT_WHITE, font=f_body)
-        y += 56
-
-    draw.rounded_rectangle([70, 760, 1010, 1030], radius=24, fill=CARD_BG)
-    q_lines = textwrap.wrap(carousel_data["discussion_question"], width=38)
-    if len(q_lines) > 3:
-        q_lines = q_lines[:3]
-        q_lines[-1] = q_lines[-1].rstrip(" .") + "..."
-    qy = 810
-    for qline in q_lines:
-        draw.text((105, qy), qline, fill=ACCENT_CYAN, font=f_body)
-        qy += 54
-
-    p_last = post_dir / f"slide_{total_slides:02d}.png"
-    img.save(p_last, "PNG")
-    generated_paths.append(p_last)
-
+    for slide_num in range(1, total_slides + 1):
+        image = Image.new("RGB", (WIDTH, HEIGHT), BG_COLOR)
+        draw = ImageDraw.Draw(image)
+        if slide_num == 1:
+            _draw_cover(draw, carousel_data, total_slides, pillar_tag)
+        elif slide_num == total_slides:
+            _draw_summary(draw, carousel_data, total_slides, pillar_tag)
+        else:
+            slide = slides_content[slide_num - 2]
+            _draw_content(draw, slide, slide_num, total_slides, pillar_tag)
+        path = post_dir / f"slide_{slide_num:02d}.png"
+        image.save(path, "PNG")
+        generated_paths.append(path)
     return generated_paths
 
 
 def build_carousel_slides(carousel_data: dict, output_dir: str | Path) -> list[str]:
-    """Render a generated carousel into ordered 1080x1350 PNG slide paths."""
+    """Render a Facebook photo bundle as a sequence of standalone editorial cards."""
     required = ("cover_title", "cover_subtitle", "slides", "closing_takeaway", "discussion_question")
     missing = [key for key in required if key not in carousel_data]
     if missing:
@@ -205,7 +272,7 @@ def build_carousel_slides(carousel_data: dict, output_dir: str | Path) -> list[s
     output_path = Path(output_dir)
     paths = render_carousel(
         post_id=output_path.name,
-        pillar_tag=carousel_data.get("tag", carousel_data.get("pillar", "SMARTSORT")),
+        pillar_tag=carousel_data.get("tag", carousel_data.get("pillar", "TECH BRIEF")),
         carousel_data=carousel_data,
         out_root=output_path.parent,
     )
